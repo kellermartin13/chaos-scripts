@@ -635,6 +635,20 @@ def load_ftn(season):
     return ftn
 
 
+# nfl_data_py 0.3.3 (latest release) hard-codes http://www.habitatring.com/games.csv
+# in import_schedules; that host now 404s. Read the same file from the nflverse
+# mirror directly instead. Same schema (season, game_type, week, gameday, game_id).
+NFLVERSE_GAMES_URL = "https://github.com/nflverse/nfldata/raw/master/data/games.csv"
+
+
+def import_schedules(season):
+    """Load the schedule for a season from the nflverse games.csv mirror."""
+
+    scheds = pd.read_csv(NFLVERSE_GAMES_URL)
+
+    return scheds[scheds["season"] == season]
+
+
 def get_week_schedule(season, week):
     """
     Return the regular-season schedule rows for a single week, providing the
@@ -642,7 +656,7 @@ def get_week_schedule(season, week):
     scored.
     """
 
-    schedule = nfl.import_schedules([season])
+    schedule = import_schedules(season)
 
     return schedule[
         (schedule["week"] == week)
@@ -682,7 +696,7 @@ def derive_target_week(season, today=None):
     """
     today = today or datetime.now(EASTERN).date()
 
-    schedule = nfl.import_schedules([season])
+    schedule = import_schedules(season)
 
     reg = schedule[schedule["game_type"] == "REG"]
 
