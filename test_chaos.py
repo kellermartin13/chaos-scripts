@@ -477,7 +477,7 @@ class TestDeriveTargetWeek:
     @pytest.fixture
     def patched(self, monkeypatch, schedule):
         monkeypatch.setattr(
-            chaos.nfl, "import_schedules", lambda seasons: schedule
+            chaos, "import_schedules", lambda season: schedule
         )
 
     def test_returns_last_completed_week_midweek(self, patched):
@@ -504,7 +504,7 @@ class TestDeriveTargetWeek:
             {"game_type": "REG", "week": 2, "gameday": None},
         ])
         monkeypatch.setattr(
-            chaos.nfl, "import_schedules", lambda seasons: schedule
+            chaos, "import_schedules", lambda season: schedule
         )
         # Week 2 has no dated games -> not completed; week 1 is.
         assert chaos.derive_target_week(2025, date(2025, 9, 20)) == 1
